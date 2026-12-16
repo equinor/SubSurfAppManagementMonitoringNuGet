@@ -1,4 +1,3 @@
-using Ardalis.GuardClauses;
 using Equinor.SubSurfAppManagementMonitoringNuGet.Authentication;
 using Equinor.SubSurfAppManagementMonitoringNuGet.Constants;
 using Equinor.SubSurfAppManagementMonitoringNuGet.HttpClients;
@@ -25,10 +24,20 @@ public class SmdaHealthCheck : IHealthCheck
 
     public SmdaHealthCheck(ISmdaClient client, IAccessTokenService tokenService, string requestPath, string resourceId, ILogger<SmdaHealthCheck> logger)
     {
+        if (requestPath is null)
+            throw new ArgumentNullException(nameof(requestPath), "RequestPath is required");
+        if (string.IsNullOrWhiteSpace(requestPath))
+            throw new ArgumentException("RequestPath is required", nameof(requestPath));
+
+        if (resourceId is null)
+            throw new ArgumentNullException(nameof(resourceId), "ResourceId is required");
+        if (string.IsNullOrWhiteSpace(resourceId))
+            throw new ArgumentException("ResourceId is required", nameof(resourceId));
+
         _client = client;
         _tokenService = tokenService;
-        _requestPath = Guard.Against.NullOrWhiteSpace(requestPath, nameof(requestPath), "RequestPath is required");
-        _resourceId = Guard.Against.NullOrWhiteSpace(resourceId, nameof(resourceId), "ResourceId is required");
+        _requestPath = requestPath;
+        _resourceId = resourceId;
         _logger = logger;
     }
 
